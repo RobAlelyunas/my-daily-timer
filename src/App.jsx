@@ -71,11 +71,13 @@ function App() {
     const now = simulatedTime || new Date();
     const currentHour = now.getHours();
     const currentMinute = now.getMinutes();
+    const currentSecond = now.getSeconds(); // Get seconds
     const currentTimeInMinutes = currentHour * 60 + currentMinute;
     const currentDayName = getDayName(now.getDay());
 
-    // Update current military time display
-    setCurrentMilitaryTime(`${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}`);
+    // Update current military time display to include seconds
+    setCurrentMilitaryTime(`${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}:${currentSecond.toString().padStart(2, '0')}`);
+
 
     let foundScheduledCurrentPhase = null;
     let foundScheduledNextPhase = null;
@@ -206,7 +208,8 @@ function App() {
     const timer = setInterval(() => {
       // Always update the current military time display, regardless of simulation
       const now = simulatedTime || new Date();
-      setCurrentMilitaryTime(`${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`);
+      // Update current military time display to include seconds
+      setCurrentMilitaryTime(`${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`);
 
       // Only decrement the timeRemaining if an ad-hoc phase is active or if we are tracking a scheduled phase's remaining time
       if (adHocActivePhase || (currentScheduledPhase && !adHocActivePhase)) { // Only decrement if there's a current phase (scheduled or ad-hoc)
@@ -225,9 +228,9 @@ function App() {
   }, [calculatePhaseAndTime, simulatedTime, timeRemaining, adHocActivePhase, currentScheduledPhase]); // Added adHocActivePhase and currentScheduledPhase
 
   // Function to load and validate schedule data (from file or manual input)
-  const loadAndValidateSchedule = useCallback((dataToParse, isFromFile = false) => {
+  const loadAndValidateSchedule = useCallback((dataToToParse, isFromFile = false) => {
     try {
-      const parsed = JSON.parse(dataToParse);
+      const parsed = JSON.parse(dataToToParse);
       if (!Array.isArray(parsed)) {
         throw new Error("Schedule data must be an array.");
       }
@@ -315,6 +318,35 @@ function App() {
     loadAndValidateSchedule(jsonInput, false); // Not from file, so isFromFile is false
   };
 
+  // Function to generate a sample schedule
+  const generateSampleSchedule = () => {
+    const sample = [
+      { "dayOfWeek": "Monday", "phaseName": "Morning Work Block", "timeBegin": "09:00", "timeEnd": "12:00" },
+      { "dayOfWeek": "Monday", "phaseName": "Lunch Break", "timeBegin": "12:00", "timeEnd": "13:00" },
+      { "dayOfWeek": "Monday", "phaseName": "Afternoon Work Block", "timeBegin": "13:00", "timeEnd": "16:00" },
+      { "dayOfWeek": "Monday", "phaseName": "Daily Wrap-up", "timeBegin": "16:00", "timeEnd": "17:00" },
+      { "dayOfWeek": "Tuesday", "phaseName": "Morning Work Block", "timeBegin": "09:00", "timeEnd": "12:00" },
+      { "dayOfWeek": "Tuesday", "phaseName": "Lunch Break", "timeBegin": "12:00", "timeEnd": "13:00" },
+      { "dayOfWeek": "Tuesday", "phaseName": "Afternoon Work Block", "timeBegin": "13:00", "timeEnd": "16:00" },
+      { "dayOfWeek": "Tuesday", "phaseName": "Team Sync", "timeBegin": "16:00", "timeEnd": "17:00" },
+      { "dayOfWeek": "Wednesday", "phaseName": "Morning Work Block", "timeBegin": "09:00", "timeEnd": "12:00" },
+      { "dayOfWeek": "Wednesday", "phaseName": "Lunch Break", "timeBegin": "12:00", "timeEnd": "13:00" },
+      { "dayOfWeek": "Wednesday", "phaseName": "Afternoon Work Block", "timeBegin": "13:00", "timeEnd": "16:00" },
+      { "dayOfWeek": "Wednesday", "phaseName": "Mid-week Review", "timeBegin": "16:00", "timeEnd": "17:00" },
+      { "dayOfWeek": "Thursday", "phaseName": "Morning Work Block", "timeBegin": "09:00", "timeEnd": "12:00" },
+      { "dayOfWeek": "Thursday", "phaseName": "Lunch Break", "timeBegin": "12:00", "timeEnd": "13:00" },
+      { "dayOfWeek": "Thursday", "phaseName": "Afternoon Work Block", "timeBegin": "13:00", "timeEnd": "16:00" },
+      { "dayOfWeek": "Thursday", "phaseName": "Client Meeting", "timeBegin": "16:00", "timeEnd": "17:00" },
+      { "dayOfWeek": "Friday", "phaseName": "Morning Work Block", "timeBegin": "09:00", "timeEnd": "12:00" },
+      { "dayOfWeek": "Friday", "phaseName": "Lunch Break", "timeBegin": "12:00", "timeEnd": "13:00" },
+      { "dayOfWeek": "Friday", "phaseName": "Afternoon Work Block", "timeBegin": "13:00", "timeEnd": "16:00" },
+      { "dayOfWeek": "Friday", "phaseName": "Weekly Retrospective", "timeBegin": "16:00", "timeEnd": "17:00" }
+    ];
+    const sampleJsonString = JSON.stringify(sample, null, 2);
+    setJsonInput(sampleJsonString); // Populate the textarea
+    // Removed: loadAndValidateSchedule(sampleJsonString, false); // No longer auto-loads
+  };
+
   // Handle setting simulated time
   const handleSetSimulatedTime = () => {
     if (selectedDateTime) {
@@ -379,10 +411,30 @@ function App() {
     calculatePhaseAndTime(); // Force recalculation
   };
 
+  // Handle going back to the load screen
+  const handleBackToLoadScreen = () => {
+    setSchedule([]); // Clear the current schedule
+    setCurrentScheduledPhase(null);
+    setNextScheduledPhase(null);
+    setTimeRemaining(0);
+    setAdHocActivePhase(null); // Clear any active ad-hoc phase
+    setSimulatedTime(null); // Clear any simulated time
+    setSelectedDateTime(''); // Clear selected datetime
+    setJsonInput(''); // Clear the JSON input textarea
+    setError(''); // Clear any errors
+    setIsEditingSchedule(true); // Show the schedule editing screen
+  };
+
 
   // Determine the display name and time for the CURRENT SCHEDULED Phase
   const displayCurrentScheduledPhaseName = currentScheduledPhase ? currentScheduledPhase.phaseName : 'Off';
   const displayCurrentScheduledPhaseTime = currentScheduledPhase ? `${currentScheduledPhase.timeBegin} - ${currentScheduledPhase.timeEnd}` : '';
+
+  // Determine the font size class for the current scheduled phase
+  const currentScheduledPhaseFontSizeClass = adHocActivePhase
+    ? 'text-2xl sm:text-3xl md:text-4xl' // Smaller when ad-hoc is active
+    : 'text-4xl sm:text-5xl md:text-6xl'; // Original larger size
+
 
   // Determine the display for the NEXT SCHEDULED phase, including label and name
   let nextPhaseDisplayContent;
@@ -411,48 +463,86 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 text-white font-inter flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 relative"> {/* Added relative for absolute positioning */}
-      {/* Top-right buttons container */}
-      <div className="absolute top-4 right-4 flex space-x-2 z-10">
-        {/* Ad-Hoc Phase Button */}
-        <button
-          onClick={() => setShowAdHocPicker(!showAdHocPicker)}
-          className="p-3 bg-gray-700 rounded-full shadow-lg hover:bg-gray-600 transition-colors duration-200"
-          title="Set Ad-Hoc Phase"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={2}
-            stroke="currentColor"
-            className="w-6 h-6 text-white"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 1 1 9 0v3.75M3.75 21.75h10.5a2.25 2.25 0 0 0 2.25-2.25v-10.5a2.25 2.25 0 0 0-2.25-2.25H3.75A2.25 2.25 0 0 0 1.5 9v10.5a2.25 2.25 0 0 0 2.25 2.25Z" />
-          </svg>
-        </button>
+      {/* Tailwind CSS custom animation keyframes */}
+      <style>
+        {`
+        @keyframes fade-pulse {
+          0% { opacity: 0.5; }
+          50% { opacity: 1; }
+          100% { opacity: 0.5; }
+        }
+        .animate-fade-pulse {
+          animation: fade-pulse 2s infinite alternate;
+        }
+        `}
+      </style>
 
-        {/* Clock Icon for Time Simulation */}
-        <button
-          onClick={() => setShowTimePicker(!showTimePicker)}
-          className="p-3 bg-gray-700 rounded-full shadow-lg hover:bg-gray-600 transition-colors duration-200"
-          title="Simulate Time"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={2}
-            stroke="currentColor"
-            className="w-6 h-6 text-white"
+      {/* Top-left button container (for Back to Load Screen) */}
+      {!isEditingSchedule && ( // Only show if a schedule is loaded
+        <div className="absolute top-4 left-4 z-10">
+          <button
+            onClick={handleBackToLoadScreen}
+            className="p-3 bg-gray-700 rounded-full shadow-lg hover:bg-gray-600 transition-colors duration-200"
+            title="Load New Schedule"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-            />
-          </svg>
-        </button>
-      </div>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={2}
+              stroke="currentColor"
+              className="w-6 h-6 text-white"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+          </button>
+        </div>
+      )}
+
+      {/* Top-right buttons container */}
+      {!isEditingSchedule && ( // Only show these buttons if a schedule is loaded
+        <div className="absolute top-4 right-4 flex space-x-2 z-10">
+          {/* Ad-Hoc Phase Button */}
+          <button
+            onClick={() => setShowAdHocPicker(!showAdHocPicker)}
+            className="p-3 bg-gray-700 rounded-full shadow-lg hover:bg-gray-600 transition-colors duration-200"
+            title="Set Ad-Hoc Phase"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={2}
+              stroke="currentColor"
+              className="w-6 h-6 text-white"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5L10.5 2.25 12 10.5h8.25L10.5 23.25 12 15h-8.25Z" />
+            </svg>
+          </button>
+
+          {/* Clock Icon for Time Simulation */}
+          <button
+            onClick={() => setShowTimePicker(!showTimePicker)}
+            className="p-3 bg-gray-700 rounded-full shadow-lg hover:bg-gray-600 transition-colors duration-200"
+            title="Simulate Time"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={2}
+              stroke="currentColor"
+              className="w-6 h-6 text-white"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+              />
+            </svg>
+          </button>
+        </div>
+      )}
 
 
       {/* Time Simulation Picker Overlay */}
@@ -567,6 +657,12 @@ function App() {
             >
               Load Schedule
             </button>
+            <button
+              onClick={generateSampleSchedule}
+              className="w-full px-6 py-3 mt-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-md transition-all duration-300 ease-in-out transform hover:scale-105"
+            >
+              Generate Sample Schedule
+            </button>
           </div>
         )}
 
@@ -580,9 +676,22 @@ function App() {
               </p>
             </div>
 
+            {/* Ad-Hoc Phase Name & Countdown Timer (Conditionally rendered) */}
+            {adHocActivePhase && ( // Only show if ad-hoc phase is active
+              <div className="p-4 bg-gray-700 rounded-xl border border-gray-600">
+                <p className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-teal-400">
+                  {adHocActivePhase.name}
+                </p>
+                {/* Apply the animation class here */}
+                <p className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-teal-400 mt-2 animate-fade-pulse">
+                  {formatTime(timeRemaining)}
+                </p>
+              </div>
+            )}
+
             {/* Current Scheduled Phase */}
             <div className="p-4 bg-gray-700 rounded-xl border border-gray-600">
-              <p className={`text-4xl sm:text-5xl md:text-6xl font-extrabold text-yellow-300`}>
+              <p className={`font-extrabold text-yellow-300 ${currentScheduledPhaseFontSizeClass}`}>
                 {displayCurrentScheduledPhaseName}
               </p>
               {displayCurrentScheduledPhaseTime && (
@@ -591,18 +700,6 @@ function App() {
                 </p>
               )}
             </div>
-
-            {/* Ad-Hoc Phase Name & Countdown Timer (Conditionally rendered) */}
-            {adHocActivePhase && ( // Only show if ad-hoc phase is active
-              <div className="p-4 bg-gray-700 rounded-xl border border-gray-600">
-                <p className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-teal-400">
-                  {adHocActivePhase.name}
-                </p>
-                <p className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-teal-400 mt-2">
-                  {formatTime(timeRemaining)}
-                </p>
-              </div>
-            )}
 
             {/* Next Scheduled Phase */}
             <div className="p-4 bg-gray-700 rounded-xl border border-gray-600">
