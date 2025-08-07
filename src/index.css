@@ -1,68 +1,45 @@
-:root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+/*
+  This is a minimal CSS file designed to work with a Tailwind CSS-based
+  React application. It provides basic resets and font definitions
+  without introducing any layout rules that could conflict with Tailwind.
+*/
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+/*
+  Set box-sizing to border-box for all elements.
+  This makes layout calculations more intuitive, as padding and borders
+  do not add to the total width or height of an element.
+*/
+*, *::before, *::after {
+  box-sizing: border-box;
+}
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+/*
+  Remove default margin and padding from the html and body elements.
+  This ensures there is no unwanted space around the edge of the page.
+*/
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%; /* Important for ensuring the React app fills the screen */
+  width: 100%;
+}
+
+/*
+  Define the primary font family for the entire application.
+  This is a good practice to ensure a consistent look and feel.
+*/
+body {
+  font-family: 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
-}
-
-body {
-  margin: 0;
+/*
+  Ensure that the root element where the React app is mounted fills
+  the entire viewport. This is critical for the main app container
+  to correctly use `min-h-screen` and other viewport-based classes.
+*/
+#root {
   display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+  flex-direction: column;
 }
